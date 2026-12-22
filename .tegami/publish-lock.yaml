@@ -1,10 +1,10 @@
 core:changelogs:
-  - content: "---\npackages:\n  ender-chest:\n    type: patch\n---\n\n### Install Ender Chest from npm\n\nInstall the native CLI with `npm install --global ender-chest`. The package includes macOS and Linux binaries for ARM64 and x86-64, with no install scripts or extra downloads. npm releases use GitHub trusted publishing and include provenance.\n\nSync also supports Cursor, Meta Muse Code, Gemini CLI, and OpenCode v2. It preserves local agent settings and backs up existing instruction files. The starter config includes settings examples for all supported agents.\n"
-    filename: 2026-11-08-npm-publishing.md
+  - content: "---\npackages:\n  ender-chest:\n    type: patch\n---\n\n### Report the config each machine last synced\n\n`ec status` compared each machine's config checkout with the main branch. If anything else pulled that checkout, `ec status` called the machine current and `ec sync --all` skipped it, leaving old files installed. `ec sync` now records the config commit after verification passes, and `ec status` compares that instead.\n\nAfter updating, a machine shows as behind until its next `ec sync`.\n"
+    filename: 2026-12-22-status-synced-commit.md
     v: 0.0.0
 core:packages:
   - changelogIds:
-      - 2026-11-08-npm-publishing.md
+      - 2026-12-22-status-synced-commit.md
     id: npm:ender-chest
     updated: true
 npm:packages:

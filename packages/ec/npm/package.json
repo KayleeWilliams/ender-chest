@@ -1,6 +1,6 @@
 {
   "name": "ender-chest",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "Sync development machine config and agent skills with a native CLI.",
   "license": "MIT",
   "repository": {
