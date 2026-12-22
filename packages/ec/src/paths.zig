@@ -8,6 +8,8 @@ pub const ec_bin = ".local/bin/ec";
 pub const state_dir = ".config/ender-chest";
 pub const saved_repo = state_dir ++ "/repo";
 pub const state_file = state_dir ++ "/state.json";
+// The config commit of the last sync that passed verification.
+pub const synced_commit = state_dir ++ "/synced-commit";
 pub const backup_dir = state_dir ++ "/backup";
 pub const secrets_dir = state_dir ++ "/secrets";
 pub const update_check = state_dir ++ "/update-check.json";
@@ -19,7 +21,7 @@ pub const skill_lock = ".agents/.skill-lock.json";
 
 // The same paths for a shell command run on another machine over SSH.
 pub const remote_ec = "\"$HOME/" ++ ec_bin ++ "\"";
-pub const remote_saved_repo = "\"$HOME/" ++ saved_repo ++ "\"";
+pub const remote_synced_commit = "\"$HOME/" ++ synced_commit ++ "\"";
 
 pub fn inHome(c: *C, rel: []const u8) ![]const u8 {
     return c.path(&.{ c.home, rel });

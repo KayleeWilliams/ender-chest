@@ -8,7 +8,7 @@ Your config's `DEVICES.md` lists your machines for agents; the template's copy s
 
 ## Check and sync every machine
 
-`ec status` finds your macOS and Linux machines with `tailscale status` and reads each one's `ec` version and config commit over SSH. `ec sync --all` syncs this machine, then runs `ec sync --skip-packages` on each other reachable machine that is behind, one at a time. Machines that are offline, unreachable, or current are skipped.
+`ec status` finds your macOS and Linux machines with `tailscale status` and reads each one's `ec` version and last synced config commit over SSH. A machine is current only after `ec sync` passes verification there, so pulling the config repo without a sync leaves it behind. `ec sync --all` syncs this machine, then runs `ec sync --skip-packages` on each other reachable machine that is behind, one at a time. Machines that are offline, unreachable, or current are skipped.
 
 ## SSH access
 

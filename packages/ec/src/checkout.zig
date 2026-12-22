@@ -69,6 +69,12 @@ pub fn pull(c: *C) !void {
     };
     if (!core.success(merged.term)) try c.log("warning: git pull failed; applying the local tree.", .{});
 }
+// The checkout's current commit, or null if Git cannot tell.
+pub fn headCommit(c: *C) ?[]const u8 {
+    const r = c.capture(&.{ "git", "rev-parse", "HEAD" }, c.repo, 15) catch return null;
+    const commit = core.trim(r.stdout);
+    return if (core.success(r.term) and core.isCommit(commit)) commit else null;
+}
 fn pullTarget(c: *C) !?[]const u8 {
     const upstream = try c.capture(&.{ "git", "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}" }, c.repo, 15);
     if (core.success(upstream.term)) {

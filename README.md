@@ -56,7 +56,7 @@ ec sync --all               # sync every reachable machine that is behind
 ec push                     # capture portable config, commit, and push
 ec push --dry-run           # capture into the checkout without committing
 ec verify                   # read-only checks
-ec status                   # every machine's ec version and config commit
+ec status                   # every machine's ec version and last synced config commit
 ec plugin list              # show enabled plugins and their commands
 ec secret set NAME          # save a secret that plugin settings use
 ```

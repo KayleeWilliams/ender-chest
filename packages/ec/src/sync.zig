@@ -37,6 +37,11 @@ pub fn sync(c: *C, o: O) !core.Outcome {
         try checkout.pull(c);
         try selfUpdate(c, o);
     }
+    // Something else can move the checkout, so record the commit only after this sync passes
+    // verification. Until then ec status reports the machine as behind.
+    const commit = checkout.headCommit(c);
+    const synced = try paths.inHome(c, paths.synced_commit);
+    try c.remove(synced);
     const m = try manifest.load(c);
     const plugins = try plugin.loadAll(c, m, true);
     const contrib = try plugin.contributions(c, plugins);
@@ -49,6 +54,7 @@ pub fn sync(c: *C, o: O) !core.Outcome {
     try checkout.remember(c);
     for (plugins) |e| if (!try plugin.hook(c, e, e.plugin.hook_sync)) return c.fail("The {s} plugin's sync hook failed. Check the output above.", .{e.plugin.name});
     try check(c, m, p, plugins, contrib);
+    if (commit) |sha| try c.write(synced, try c.fmt("{s}\n", .{sha}), 0o600);
     return c.result("sync", try c.fmt("Synced {s} profile. Verification passed.", .{p}));
 }
 // Installs a newer release over the installed ec, then resumes this sync with it. Development

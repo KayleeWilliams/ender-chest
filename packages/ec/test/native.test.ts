@@ -787,4 +787,52 @@ const now=fs.existsSync(${JSON.stringify(state)});console.log(JSON.stringify({sc
     });
     expect(r.stderr).toContain("box is still behind after ec sync");
   });
+  it("syncs a machine whose checkout was pulled without a sync", () => {
+    const f = fleet();
+    const remote = path.join(f.root, "remote.git");
+    f.git("init", "--bare", "-b", "main", remote);
+    f.git("add", ".");
+    f.git("commit", "-m", "init");
+    f.git("branch", "-M", "main");
+    f.git("remote", "add", "origin", remote);
+    f.git("push", "-u", "origin", "main");
+    // The fake ssh runs the real command in a second home with its own clone.
+    const home = path.join(f.root, "box");
+    const clone = path.join(home, "config");
+    f.git("clone", remote, clone);
+    const box = { EC_REPO: undefined, HOME: home, SHELL: "/bin/sh" };
+    f.fake(
+      "ssh",
+      `const env={...process.env,EC_NO_UPDATE:'1',HOME:${JSON.stringify(home)},SHELL:'/bin/sh'};delete env.EC_REPO;
+process.exit(require('node:child_process').spawnSync('/bin/sh',['-c',process.argv.at(-1)],{env,stdio:'inherit'}).status);`
+    );
+    const first = f.run(["sync", "--skip-packages", "--repo", clone], {
+      ...box,
+      EC_NO_UPDATE: "1",
+    });
+    expect(first.status, first.stderr).toBe(0);
+
+    write(f.repo, "home/.zprofile", "# second\n");
+    f.git("commit", "-am", "second");
+    f.git("push");
+    f.sync("--skip-packages");
+    f.git("-C", clone, "pull", "--ff-only");
+
+    const states = (args: string[]) => {
+      const r = f.run([...args, "--json"]);
+      expect(r.status, r.stderr).toBe(0);
+      const { machines } = JSON.parse(r.stdout).data;
+      return Object.fromEntries(
+        machines.map((m: { name: string; state: string }) => [m.name, m.state])
+      );
+    };
+    expect(states(["status"])).toMatchObject({
+      box: "behind",
+      here: "current",
+    });
+    expect(states(["sync", "--all"])).toMatchObject({ box: "current" });
+    expect(readFileSync(path.join(home, ".zprofile"), "utf-8")).toBe(
+      "# second\n"
+    );
+  });
 });

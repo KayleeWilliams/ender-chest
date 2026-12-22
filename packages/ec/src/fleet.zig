@@ -1,4 +1,4 @@
-// ec status and ec sync --all: every machine's ec and config commit, compared with the latest
+// ec status and ec sync --all: every machine's ec and last synced config commit, compared with the latest
 // release and the config repo's main branch.
 const std = @import("std");
 const core = @import("core.zig");
@@ -25,7 +25,7 @@ const Machine = struct {
 };
 const Expected = struct { version: ?[]const u8 = null, source_hash: ?[]const u8 = null, commit: ?[]const u8 = null };
 
-const probe_command = paths.remote_ec ++ " --version --json; r=$(cat " ++ paths.remote_saved_repo ++ " 2>/dev/null) && git -C \"$r\" rev-parse HEAD 2>/dev/null";
+const probe_command = paths.remote_ec ++ " --version --json; cat " ++ paths.remote_synced_commit ++ " 2>/dev/null";
 const sync_command = "exec \"${SHELL:-/bin/sh}\" -lc '" ++ paths.remote_ec ++ " sync --skip-packages'";
 
 pub fn status(c: *C) !core.Outcome {
@@ -134,11 +134,8 @@ fn probe(c: *C, m: *Machine, expected: Expected) !void {
     if (m.here) {
         m.version = build_info.version;
         m.source_hash = build_info.source_hash;
-        if (c.repo.len > 0) {
-            const r = c.capture(&.{ "git", "rev-parse", "HEAD" }, c.repo, 15) catch null;
-            if (r) |result| if (core.success(result.term) and core.isCommit(core.trim(result.stdout))) {
-                m.commit = core.trim(result.stdout);
-            };
+        if (try c.optional(try paths.inHome(c, paths.synced_commit))) |text| {
+            if (core.isCommit(core.trim(text))) m.commit = core.trim(text);
         }
         return classify(c, m, expected);
     }
