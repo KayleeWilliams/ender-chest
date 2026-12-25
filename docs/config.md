@@ -127,6 +127,8 @@ Sync copies each local `skills/<name>` into `~/.agents/skills/<name>` and links 
 
 ## Recipes
 
+For projects that pin pnpm, see the [worktree example](../examples/worktrees/README.md). It shows how to install dependencies only in the checkouts you select and let Git remove a clean worktree while its dependencies are deleted in the background.
+
 Oh My Zsh and the zsh-users plugins. Add one step per plugin, and load them from your `.zshrc`:
 
 ```toml

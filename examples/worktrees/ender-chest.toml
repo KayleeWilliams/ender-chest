@@ -1,0 +1,19 @@
+files = [
+  { path = ".local/bin/t3-work", from = "worktrees/t3-work", mode = "755", once = true },
+]
+
+[[setup]]
+name = "Enable the pnpm version pinned by each project"
+creates = "~/.local/bin/pnpm"
+run = '''
+if ! command -v pnpm >/dev/null; then
+  bin="$HOME/.local/bin"
+  for shim in pnpm pnpx; do
+    if [ -e "$bin/$shim" ] || [ -L "$bin/$shim" ]; then
+      echo "Keeping $bin/$shim. Install pnpm separately." >&2
+      exit 1
+    fi
+  done
+  corepack enable --install-directory "$bin" pnpm
+fi
+'''
