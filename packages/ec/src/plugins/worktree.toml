@@ -1,0 +1,19 @@
+name = "worktree"
+description = "Release clean Git worktrees before their files finish deleting."
+
+[[commands]]
+name = "drop"
+description = "Remove one or more clean linked worktrees."
+usage = "ec worktree drop --path DIR [--path DIR]... [--json]"
+effects = [
+  "Moves each worktree aside, releases its branch and deletes the files in the background, including ignored files.",
+  "Refuses the main checkout, locked or dirty worktrees, worktrees containing submodules and the current working directory.",
+  "Retries unfinished cleanup in the same parent folder.",
+]
+options = [
+  { name = "path", type = "string", description = "Path to a linked worktree. Repeat for more than one." },
+]
+examples = [
+  "ec worktree drop --path ../finished",
+  "ec worktree drop --path ../web --path ../api --json",
+]
