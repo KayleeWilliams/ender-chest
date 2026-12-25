@@ -54,6 +54,33 @@ key = { secret = "executor" }
 
 Run `ec secret set executor` on each machine, then sync. `ec executor status` checks the server and key.
 
+### workspace
+
+Set up only the projects you need when a workspace spans several Git checkouts.
+
+```toml
+[plugins.workspace]
+```
+
+In the directory where you start work, create a regular file named `.t3-repos`. Put one sibling directory name on each line. For example, if `workspace`, `web` and `api` share a parent directory, put this file in `workspace`.
+
+```text
+web
+api
+```
+
+Run these commands from `workspace`.
+
+```sh
+ec workspace setup                # List projects without installing anything
+ec workspace setup --project web  # Install only in ../web
+ec workspace setup --all          # Install in ../web, then ../api
+```
+
+Without `.t3-repos`, plain `ec workspace setup` installs in the current checkout. The command rejects duplicate names, paths and symlinked checkouts. It checks every selected directory before a batch and stops on the first failed install.
+
+Use trusted checkouts with an exact `packageManager` pin in `package.json`. The plugin runs pnpm or Bun with `install --frozen-lockfile`, or `nub ci`, using the executable on your path. If the built-in checkout plugin is available and enabled, it handles the selected installs and their locks.
+
 ### wol and kde
 
 `wol` wakes a machine with Wake-on-LAN and waits until it answers. `kde` unlocks KWallet on a KDE Plasma machine and shuts it down. Enable Wake-on-LAN in the machine's firmware and operating system first.

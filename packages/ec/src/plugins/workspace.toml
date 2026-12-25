@@ -1,0 +1,21 @@
+name = "workspace"
+description = "Choose which sibling checkouts to set up."
+
+[[commands]]
+name = "setup"
+description = "List a workspace's projects or install dependencies for the selected checkouts."
+usage = "ec workspace setup [--project NAME | --all] [--json]"
+effects = [
+  "In a directory with .t3-repos, lists the projects without installing anything unless you choose --project or --all.",
+  "Without .t3-repos, installs dependencies in the current Git checkout.",
+  "Runs package managers in trusted checkouts. Install scripts can run.",
+]
+options = [
+  { name = "project", type = "string", description = "One sibling checkout named in .t3-repos." },
+  { name = "all", description = "Install every listed checkout in order." },
+]
+examples = [
+  "ec workspace setup",
+  "ec workspace setup --project web",
+  "ec workspace setup --all",
+]
