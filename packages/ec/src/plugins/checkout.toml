@@ -1,0 +1,18 @@
+name = "checkout"
+description = "Keep installs in the same Git checkout from overlapping."
+
+[[commands]]
+name = "setup"
+description = "Install dependencies in one checkout or a batch."
+usage = "ec checkout setup [--path DIR]... [--json]"
+effects = [
+  "Runs a frozen install with the project's pinned pnpm, bun or nub. Defaults to the current checkout.",
+  "Waits for another setup in the same worktree. Batches also wait for each other.",
+]
+options = [
+  { name = "path", type = "string", description = "Checkout root. Repeat for a batch." },
+]
+examples = [
+  "ec checkout setup",
+  "ec checkout setup --path ../web --path ../api",
+]

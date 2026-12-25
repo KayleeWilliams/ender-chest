@@ -6,6 +6,25 @@ A plugin adds commands to `ec` and can contribute MCP servers to your agents and
 
 These ship with `ec`. The values below are placeholders; replace them with your own.
 
+### checkout
+
+Two installs in the same checkout can write to the same dependency directory. Enable this plugin to queue them while letting other checkouts proceed.
+
+```toml
+[plugins.checkout]
+```
+
+Run `ec checkout setup` at a Git checkout root, or give one or more paths.
+
+```sh
+ec checkout setup --path ../web
+ec checkout setup --path ../web --path ../api
+```
+
+A single install waits only for the lock in that worktree's Git directory. Batches also take a shared queue lock and process one checkout at a time. If a command waits, it prints the lock path. Exiting releases the lock.
+
+Use trusted projects with an exact `packageManager` pin. The command runs `pnpm install --frozen-lockfile` with pnpm on your path, or uses npx for a missing pnpm, Bun or nub. Bun uses a frozen install and nub uses `ci`.
+
 ### cliproxyapi
 
 Routes Claude Code, Codex, and Grok through a [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) server. `url` is the proxy's origin, without `/v1`.
