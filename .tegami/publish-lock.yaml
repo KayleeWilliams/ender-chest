@@ -1,10 +1,10 @@
 core:changelogs:
-  - content: "---\npackages:\n  ender-chest:\n    type: patch\n---\n\n### Report the config each machine last synced\n\n`ec status` compared each machine's config checkout with the main branch. If anything else pulled that checkout, `ec status` called the machine current and `ec sync --all` skipped it, leaving old files installed. `ec sync` now records the config commit after verification passes, and `ec status` compares that instead.\n\nAfter updating, a machine shows as behind until its next `ec sync`.\n"
-    filename: 2026-12-22-status-synced-commit.md
+  - content: "---\npackages:\n  ender-chest:\n    type: patch\n---\n\n### Restore Executor dashboard pairing\n\n`ec executor pair` now calls `executor service pair` on the host. Update Ender Chest on the host to restore pairing from other machines too.\n"
+    filename: 2026-12-30-executor-pair.md
     v: 0.0.0
 core:packages:
   - changelogIds:
-      - 2026-12-22-status-synced-commit.md
+      - 2026-12-30-executor-pair.md
     id: npm:ender-chest
     updated: true
 npm:packages:
