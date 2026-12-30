@@ -116,10 +116,10 @@ pub const commands = struct {
         }
         const dir = try useNode(c);
         try executorEnv(c, config, key);
-        const r = try c.capture(&.{ try executorBin(c, dir), "pair" }, null, 30);
+        const r = try c.capture(&.{ try executorBin(c, dir), "service", "pair" }, null, 30);
         if (!core.success(r.term)) {
             try c.stderr.writeStreamingAll(c.io, r.stderr);
-            return c.fail("executor pair failed. Check that Executor is running with ec executor status.", .{});
+            return c.fail("executor service pair failed. Check ec executor status and executor service pair --help on the host.", .{});
         }
         const link = core.trim(r.stdout);
         return c.resultData("executor pair", link, .{ .url = link });

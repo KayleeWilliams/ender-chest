@@ -65,7 +65,7 @@ needs = ["key"]
 description = "Print a one-use link that signs a browser into the dashboard."
 usage = "ec executor pair"
 effects = [
-  "Runs executor pair on the host, over SSH from other machines. The link expires in 5 minutes.",
+  "Runs executor service pair on the host, over SSH from other machines. The link expires in 5 minutes.",
 ]
 examples = ["ec executor pair"]
 

@@ -37,7 +37,7 @@ const fakes = (url: string, dns = "other.example.test.") => {
   );
   const { PATH } = f.record(
     "executor",
-    "if(a[0]==='serve')for(const k of Object.keys(process.env).sort())if(/^EXECUTOR_|^EC_PLUGIN_SETTINGS$/u.test(k))console.log(k+'='+process.env[k]);if(a[0]==='pair')console.log('https://pair.example.test/local');if(a[0]==='--version')console.log('executor v2.0.0-beta.14')"
+    "if(a[0]==='serve')for(const k of Object.keys(process.env).sort())if(/^EXECUTOR_|^EC_PLUGIN_SETTINGS$/u.test(k))console.log(k+'='+process.env[k]);if(a.join(' ')==='service pair')console.log('https://pair.example.test/local');if(a[0]==='--version')console.log('executor v2.0.0-beta.14')"
   );
   write(f.home, ".local/bin/ec", "#!/bin/sh\n");
   const env = {
@@ -99,6 +99,18 @@ describe("executor plugin", () => {
     expect(url.stderr).toContain("Invalid Executor key.");
     f.secret("executor", key);
     expect(f.run(["executor", "url"]).status).toBe(0);
+  });
+
+  it("returns the dashboard link from executor service pair on the host", async () => {
+    const { home, run } = fakes(
+      "https://mcp.example.test:4312",
+      "mcp.example.test."
+    );
+    write(home, ".config/executor/encryption-key", `${"ab".repeat(32)}\n`);
+    const paired = await run(["pair", "--json"]);
+    expect(JSON.parse(paired.stdout).data).toEqual({
+      url: "https://pair.example.test/local",
+    });
   });
 
   it("runs restart, update, and pair on the host over SSH from other machines", async () => {
