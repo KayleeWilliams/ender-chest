@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Install one checkout at a time and remove clean linked worktrees."""
+from contextlib import contextmanager, nullcontext
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+
+def git(repo, *args):
+    return os.fsdecode(subprocess.check_output(["git", *args], cwd=repo)).rstrip("\n")
+
+
+@contextmanager
+def lock(path):
+    with path.open("a") as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print(f"Waiting for another setup in {path.parent}", flush=True)
+            fcntl.flock(handle, fcntl.LOCK_EX)
+        yield
+
+
+def setup(root, selected):
+    projects = root / ".t3-repos"
+    if projects.is_file():
+        names = projects.read_text().splitlines()
+        if not names or len(names) != len(set(names)) or "all" in names:
+            sys.exit("List distinct checkout names in .t3-repos. The name 'all' is reserved.")
+        if any(not re.fullmatch(r"\w[\w.-]*", name) for name in names):
+            sys.exit("List one sibling checkout name per line in .t3-repos.")
+        if selected is None:
+            print("Run t3-work setup <repo> or t3-work setup all. Repos:", *names)
+            return
+        if selected != "all" and selected not in names:
+            sys.exit(f"Unknown checkout: {selected}")
+        folders = [root.parent / name for name in (names if selected == "all" else [selected])]
+    elif selected is None:
+        folders = [root]
+    else:
+        sys.exit("Run setup without a name in a single checkout.")
+
+    # Only batch installs share a queue. Each worktree has its own Git directory.
+    queue = Path.home() / ".config/ender-chest/install.lock"
+    if len(folders) > 1:
+        queue.parent.mkdir(parents=True, exist_ok=True)
+    with lock(queue) if len(folders) > 1 else nullcontext():
+        for folder in folders:
+            if folder.is_symlink() or not (folder / ".git").exists():
+                sys.exit(f"Expected a checkout at {folder}")
+            meta = Path(git(folder, "rev-parse", "--absolute-git-dir"))
+            with lock(meta / "t3-setup.lock"):
+                package = json.loads((folder / "package.json").read_text())
+                pin = package.get("packageManager") if isinstance(package, dict) else None
+                if not re.fullmatch(r"pnpm@\d+\.\d+\.\d+(?:[-+][\w.+-]+)?", str(pin)):
+                    sys.exit(f"Pin pnpm in {folder}/package.json before setup.")
+                print(f"Installing in {folder}", flush=True)
+                subprocess.run(["pnpm", "install", "--frozen-lockfile"], cwd=folder, check=True)
+
+
+def drop(root, target):
+    tree = target.resolve(strict=True)
+    if target.is_symlink() or tree == root or tree in root.parents:
+        sys.exit("Run drop from another checkout and name the worktree directly.")
+    registered = git(root, "worktree", "list", "--porcelain", "-z").split("\0")
+    if f"worktree {tree}" not in registered[1:] or not (tree / ".git").is_file():
+        sys.exit(f"Expected a linked worktree of this repository: {tree}")
+    meta = Path(git(tree, "rev-parse", "--absolute-git-dir"))
+    if (meta / "locked").exists() or (meta / "modules").exists():
+        sys.exit("Check the worktree lock and submodules before removing this checkout.")
+    with lock(meta / "t3-setup.lock"):
+        if git(tree, "status", "--porcelain", "--untracked-files=normal", "--ignore-submodules=none"):
+            sys.exit(f"Worktree has changes or untracked files: {tree}")
+        # Git still decides whether removal is safe. Only set aside whole ignored
+        # dependency directories, never untracked source files or Git metadata.
+        ignored = git(tree, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z")
+        deps = [
+            tree / path for path in ignored.split("\0")
+            if path.endswith("/") and Path(path).name == "node_modules"
+        ]
+        if not deps:
+            subprocess.run(["git", "worktree", "remove", str(tree)], cwd=root, check=True)
+            return
+        staging = Path(tempfile.mkdtemp(prefix=".t3-deps-", dir=tree.parent))
+        moved = []
+        try:
+            for source in deps:
+                dest = staging / str(len(moved))
+                source.rename(dest)
+                moved.append((source, dest))
+            subprocess.run(["git", "worktree", "remove", str(tree)], cwd=root, check=True)
+        except BaseException:
+            for source, dest in reversed(moved):
+                if source.parent.is_dir() and not os.path.lexists(source):
+                    dest.rename(source)
+            if any(staging.iterdir()):
+                print(f"Recover remaining dependencies from {staging}", file=sys.stderr)
+            else:
+                staging.rmdir()
+            raise
+        subprocess.Popen(
+            ["/bin/rm", "-rf", str(staging)], start_new_session=True,
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        print(f"Removed {tree}. Deleting dependencies in {staging} in the background.")
+
+
+if __name__ == "__main__":
+    try:
+        if sys.argv[1:2] == ["setup"] and len(sys.argv) in (2, 3):
+            setup(Path.cwd(), sys.argv[2] if len(sys.argv) == 3 else None)
+        elif sys.argv[1:2] == ["drop"] and len(sys.argv) == 3:
+            drop(Path.cwd(), Path(sys.argv[2]))
+        else:
+            sys.exit("Usage: t3-work setup [<repo>|all] or t3-work drop <worktree>")
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        sys.exit(str(error))
