@@ -7,6 +7,7 @@ const spec = @import("../plugin_manifest.zig");
 const runtime = @import("runtime.zig");
 
 const modules = .{
+    .checkout = @import("checkout.zig"),
     .cliproxyapi = @import("cliproxyapi.zig"),
     .executor = @import("executor.zig"),
     .kde = @import("kde.zig"),
