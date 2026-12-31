@@ -86,6 +86,27 @@ Stops stale dev servers, watchers, headless browsers, and containers before a be
 [plugins.quiet]
 ```
 
+### worktree
+
+Release a clean linked worktree without waiting for Git to delete every file. This command requires Git and Python 3.9 or newer on macOS or Linux.
+
+```toml
+[plugins.worktree]
+```
+
+From outside the worktree, name each checkout you want to remove.
+
+```sh
+ec worktree drop --path ../finished
+ec worktree drop --path ../web --path ../api
+```
+
+**Ignored files are deleted too.** Save any files you need and stop processes writing to the checkout. The command refuses the primary checkout, symlinks, locked worktrees, submodules, tracked changes and untracked files. Use the workspace manager for checkouts it owns.
+
+Git moves each checkout into a temporary sibling directory. After a second cleanliness check the plugin releases the branch and deletes the entire directory in the background. If Git refuses removal, the plugin moves the worktree back. Paths run in order and a failure stops the remaining removals.
+
+Disk space returns as files are deleted. A later drop in the same parent directory retries interrupted cleanup. It checks the saved directory identity before deleting anything.
+
 ## Plugin sources
 
 `source` selects where a plugin comes from. Other keys are its settings.

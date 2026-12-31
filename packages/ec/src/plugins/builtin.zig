@@ -12,6 +12,7 @@ const modules = .{
     .kde = @import("kde.zig"),
     .quiet = @import("quiet.zig"),
     .wol = @import("wol.zig"),
+    .worktree = @import("worktree.zig"),
 };
 const names = std.meta.fieldNames(@TypeOf(modules));
 
