@@ -1,0 +1,15 @@
+name = "pnpm"
+description = "Cache and run the pnpm version pinned by each project."
+
+[hooks]
+sync = ["install"]
+
+[[commands]]
+name = "install"
+description = "Install or refresh the Ender Chest pnpm launcher."
+usage = "ec pnpm install"
+effects = [
+  "Writes ~/.local/bin/pnpm if pnpm is missing or this is an earlier copy of the launcher.",
+  "Keeps other pnpm installations. Downloads packages only when the launcher runs.",
+]
+examples = ["ec pnpm install", "ec pnpm install --json"]

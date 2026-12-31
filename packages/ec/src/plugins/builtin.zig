@@ -10,6 +10,7 @@ const modules = .{
     .cliproxyapi = @import("cliproxyapi.zig"),
     .executor = @import("executor.zig"),
     .kde = @import("kde.zig"),
+    .pnpm = @import("pnpm.zig"),
     .quiet = @import("quiet.zig"),
     .wol = @import("wol.zig"),
 };

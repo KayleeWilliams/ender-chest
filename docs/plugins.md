@@ -78,6 +78,18 @@ ec kde shutdown
 
 On the machine's LAN, `ec wol wake` sends the packet directly. Elsewhere it asks `relay` over SSH, so the relay needs `ec`, this config, and access to that LAN. Wallet unlock needs KWallet 6.29+, Python 3, and `python-dbus` on the KDE machine; run `ec kde unlock --setup` on a Mac to save the wallet password in its Keychain.
 
+### pnpm
+
+Run `pnpm` directly instead of starting it through `npx` on each call. Put `~/.local/bin` on your path and enable the plugin.
+
+```toml
+[plugins.pnpm]
+```
+
+`ec sync` and `ec pnpm install` install the launcher only when pnpm is missing, or refresh a copy they manage. They leave other installations alone. The launcher needs Python 3, Node.js and npm. It searches from the working directory up for a `package.json` that pins `packageManager` to `pnpm@X.Y.Z`. Without a pin it uses 11.25.0.
+
+The first run of each version installs it in `~/.local/share/pnpm-versions`. Concurrent first runs share one download. Later calls run that copy directly. Only run pnpm in projects you trust. The launcher selects by version and leaves package verification to npm.
+
 ### quiet
 
 Stops stale dev servers, watchers, headless browsers, and containers before a benchmark. It has no settings.
