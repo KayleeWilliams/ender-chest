@@ -11,6 +11,7 @@ const modules = .{
     .executor = @import("executor.zig"),
     .kde = @import("kde.zig"),
     .quiet = @import("quiet.zig"),
+    .workspace = @import("workspace.zig"),
     .wol = @import("wol.zig"),
 };
 const names = std.meta.fieldNames(@TypeOf(modules));
